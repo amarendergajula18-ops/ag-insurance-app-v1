@@ -1,0 +1,10 @@
+{
+  "name": "AG Insurance Services – Health Insurance Guide",
+  "short_name": "AG Insurance",
+  "description": "Telugu and English health insurance information and adviser support",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#102b55",
+  "icons": []
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b55">
+  <meta name="description" content="AG Insurance Services – Health Insurance Guide in Telugu and English">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>AG Insurance Services – Health Insurance Guide</title>
+  <style>
+    :root{--navy:#102b55;--blue:#173e70;--gold:#f4c542;--bg:#f3f6fb;--ink:#17263c;--muted:#64748b;--line:#dce4ef}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Telugu",sans-serif;color:var(--ink)}
+    header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:22px 18px 20px;border-radius:0 0 24px 24px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:25px;font-weight:800}
+    h1{font-size:20px;line-height:1.2;margin:0} .tag{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1px;margin-top:4px}
+    .sub{font-size:13px;color:#d9e4f2;margin:15px 0 0}
+    main{max-width:760px;margin:auto;padding:16px}
+    .toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+    select,button{font:inherit} select{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--ink)}
+    .tabs{display:flex;gap:8px;margin:12px 0 16px}.tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font-weight:700;color:var(--navy)}
+    .tab.active{background:var(--navy);color:#fff}
+    .intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+    .intro h2{font-size:17px;margin:0 0 6px;color:var(--navy)} .intro p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;min-height:142px;cursor:pointer}
+    .card:focus,.card:hover{outline:2px solid #d9b23c}.ico{font-size:24px}.card h3{font-size:14px;color:var(--navy);margin:9px 0 5px}.card p{font-size:12px;color:var(--muted);line-height:1.4;margin:0}
+    .section-title{font-size:16px;color:var(--navy);margin:20px 0 10px}
+    .panel{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}.panel.show{display:block}
+    .panel h2{font-size:18px;color:var(--navy);margin:0 0 10px}.panel p,.panel li{font-size:13px;line-height:1.55;color:#45566e}
+    .notice{background:#fff8df;border:1px solid #f1d77b;padding:12px;border-radius:12px;font-size:12px;line-height:1.5;color:#634d12;margin-top:12px}
+    .btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border:0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:13px;margin:5px 5px 0 0}
+    .btn.gold{background:var(--gold);color:#182b45}.btn.green{background:#16834b}
+    footer{text-align:center;padding:24px 12px 35px;color:var(--muted);font-size:12px}
+    .hidden{display:none!important}
+    @media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">AG</div><div><h1>AG Insurance Services</h1><div class="tag">HEALTH INSURANCE GUIDE</div></div></div>
+  <p class="sub" id="headerSub">తెలుగు • English | Customer Information & Adviser Support</p>
+</header>
+<main>
+  <div class="toolbar">
+    <strong id="welcome">Welcome</strong>
+    <select id="language" aria-label="Language">
+      <option value="te">తెలుగు</option><option value="en">English</option>
+    </select>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="customerTab" onclick="setRole('customer')">Customer</button>
+    <button class="tab" id="adviserTab" onclick="setRole('adviser')">Adviser</button>
+  </div>
+  <section class="intro">
+    <h2 id="introTitle">మీ ఆరోగ్య బీమా సమాచారం ఒకే చోట</h2>
+    <p id="introText">పాలసీ వివరాలు, క్లెయిమ్ మార్గదర్శకం మరియు సహాయం కోసం క్రింది విభాగాలను ఎంచుకోండి.</p>
+  </section>
+  <h2 class="section-title" id="productsTitle">Insurance Products / బీమా పాలసీలు</h2>
+  <section class="grid" id="products"></section>
+  <section class="panel" id="detail" aria-live="polite"></section>
+  <h2 class="section-title" id="supportTitle">Customer Support / కస్టమర్ సపోర్ట్</h2>
+  <section class="intro">
+    <p id="supportText">పాలసీ సంబంధిత సందేహాల కోసం AG Insurance Services‌ను సంప్రదించండి.</p>
+    <a class="btn green" href="https://wa.me/919059175453" target="_blank" rel="noopener">WhatsApp: 9059175453</a>
+    <a class="btn" href="tel:+919059175453">Call Adviser</a>
+  </section>
+  <section id="adviserTools" class="panel">
+    <h2 id="adviserTitle">Adviser Workspace – Demo</h2>
+    <p id="adviserText">ఈ ప్రారంభ వెర్షన్‌లో ఇది డెమో స్క్రీన్ మాత్రమే. నిజమైన Adviser Login, customer records, document upload మరియు admin controls కోసం సురక్షితమైన backend authentication అవసరం.</p>
+    <ul><li>Policy content management</li><li>Customer enquiry follow-up</li><li>Official PDF library</li><li>Telugu / English content review</li></ul>
+    <div class="notice">Security note: ఈ prototypeలో నిజమైన login లేదా customer data storage లేదు. Public deploymentకు ముందు secure authentication మరియు privacy controls ఏర్పాటు చేయాలి.</div>
+  </section>
+  <div class="notice" id="disclaimer">ముఖ్య గమనిక: ఈ యాప్ సాధారణ బీమా సమాచార మార్గదర్శకం మాత్రమే. పాలసీ ప్రయోజనాలు, అర్హతలు, మినహాయింపులు మరియు క్లెయిమ్‌లు సంబంధిత తాజా అధికారిక పాలసీ పత్రాలు, షెడ్యూల్ మరియు బీమా సంస్థ నిబంధనలకు లోబడి ఉంటాయి. ఇది Star Health యొక్క అధికారిక యాప్ కాదు.</div>
+</main>
+<footer>AG Insurance Services · Amarender Gajula · 9059175453<br>Independent adviser information app</footer>
+<script>
+const policies=[
+ {id:"superstar",icon:"⭐",en:"Star Super Star",te:"స్టార్ సూపర్ స్టార్",descEn:"Explore policy features, eligibility, limits and conditions.",descTe:"పాలసీ ఫీచర్లు, అర్హతలు, పరిమితులు మరియు నిబంధనల సమాచారం.",noteEn:"Official brochure and policy wording must be checked for current benefits, limits, waiting periods and exclusions.",noteTe:"ప్రస్తుత ప్రయోజనాలు, పరిమితులు, వెయిటింగ్ పీరియడ్స్, మినహాయింపుల కోసం తాజా అధికారిక బ్రోచర్ మరియు పాలసీ వర్డింగ్‌ను పరిశీలించాలి."},
+ {id:"comprehensive",icon:"🛡️",en:"Star Comprehensive",te:"స్టార్ కాంప్రిహెన్సివ్",descEn:"Understand the product structure and policy conditions.",descTe:"పాలసీ నిర్మాణం మరియు నిబంధనలను తెలుసుకోండి.",noteEn:"Verify the applicable UIN, version, benefits and exclusions from the official documents.",noteTe:"వర్తించే UIN, వెర్షన్, ప్రయోజనాలు మరియు మినహాయింపులను అధికారిక పత్రాల ద్వారా ధృవీకరించాలి."},
+ {id:"assured",icon:"🏥",en:"Star Assured",te:"స్టార్ అష్యూర్డ్",descEn:"Review coverage information and policy terms.",descTe:"కవరేజ్ సమాచారం మరియు పాలసీ నిబంధనలను పరిశీలించండి.",noteEn:"Exact coverage depends on the current policy wording and issued schedule.",noteTe:"ఖచ్చితమైన కవరేజ్ తాజా పాలసీ వర్డింగ్ మరియు జారీ చేసిన షెడ్యూల్‌పై ఆధారపడి ఉంటుంది."},
+ {id:"women",icon:"🌸",en:"Star Women Care",te:"స్టార్ ఉమెన్ కేర్",descEn:"Women's health insurance product information.",descTe:"మహిళల ఆరోగ్య బీమా ఉత్పత్తి సమాచారం.",noteEn:"Check eligibility, covered events, sub-limits, waiting periods and exclusions in the current wording.",noteTe:"అర్హతలు, కవర్ అయ్యే అంశాలు, సబ్-లిమిట్లు, వెయిటింగ్ పీరియడ్స్ మరియు మినహాయింపులను తాజా పాలసీ వర్డింగ్‌లో చూడాలి."},
+ {id:"accident",icon:"🚑",en:"Accident Care Individual",te:"యాక్సిడెంట్ కేర్ ఇండివిడ్యువల్",descEn:"Individual personal accident policy information.",descTe:"వ్యక్తిగత ప్రమాద బీమా పాలసీ సమాచారం.",noteEn:"Confirm benefit definitions, insured persons, exclusions and claim requirements from official documents.",noteTe:"ప్రయోజనాల నిర్వచనాలు, బీమా పొందిన వ్యక్తులు, మినహాయింపులు మరియు క్లెయిమ్ అవసరాలను అధికారిక పత్రాల్లో ధృవీకరించాలి."},
+ {id:"familyaccident",icon:"👨‍👩‍👧‍👦",en:"Family Accident Care",te:"ఫ్యామిలీ యాక్సిడెంట్ కేర్",descEn:"Family personal accident policy information.",descTe:"కుటుంబ వ్యక్తిగత ప్రమాద బీమా సమాచారం.",noteEn:"Check who qualifies as a family member and the applicable benefit structure in the current wording.",noteTe:"కుటుంబ సభ్యుల అర్హత మరియు వర్తించే ప్రయోజనాల నిర్మాణాన్ని తాజా పాలసీ వర్డింగ్‌లో పరిశీలించాలి."}
+];
+let role="customer";
+const $=id=>document.getElementById(id);
+function isTe(){return $("language").value==="te"}
+function render(){
+ const te=isTe();
+ $("welcome").textContent=te?"AG Insurance Services‌కు స్వాగతం":"Welcome to AG Insurance Services";
+ $("introTitle").textContent=te?"మీ ఆరోగ్య బీమా సమాచారం ఒకే చోట":"Your health insurance information, in one place";
+ $("introText").textContent=te?"పాలసీ వివరాలు, క్లెయిమ్ మార్గదర్శకం మరియు సహాయం కోసం క్రింది విభాగాలను ఎంచుకోండి.":"Explore policy information, claims guidance and customer support.";
+ $("productsTitle").textContent=te?"బీమా పాలసీలు":"Insurance Products";
+ $("supportTitle").textContent=te?"కస్టమర్ సహాయం":"Customer Support";
+ $("supportText").textContent=te?"పాలసీ సంబంధిత సందేహాల కోసం AG Insurance Services‌ను సంప్రదించండి.":"Contact AG Insurance Services for insurance-related enquiries.";
+ $("customerTab").textContent=te?"కస్టమర్":"Customer";
+ $("adviserTab").textContent=te?"అడ్వైజర్":"Adviser";
+ $("adviserTitle").textContent=te?"అడ్వైజర్ వర్క్‌స్పేస్ – డెమో":"Adviser Workspace – Demo";
+ $("adviserText").textContent=te?"ఇది డెమో స్క్రీన్ మాత్రమే. నిజమైన Adviser Login మరియు customer records కోసం సురక్షితమైన backend అవసరం.":"Demo screen only. Secure backend authentication is required for real adviser login and customer records.";
+ $("disclaimer").textContent=te?"ముఖ్య గమనిక: ఈ యాప్ సాధారణ బీమా సమాచార మార్గదర్శకం మాత్రమే. పాలసీ ప్రయోజనాలు, అర్హతలు, మినహాయింపులు మరియు క్లెయిమ్‌లు తాజా అధికారిక పాలసీ పత్రాలు, షెడ్యూల్ మరియు బీమా సంస్థ నిబంధనలకు లోబడి ఉంటాయి. ఇది Star Health యొక్క అధికారిక యాప్ కాదు.":"Important: This app provides general insurance information only. Benefits, eligibility, exclusions and claims are governed by the latest official policy documents, schedule and insurer terms. This is not an official Star Health app.";
+ $("products").innerHTML=policies.map(p=>`<button class="card" onclick="showPolicy('${p.id}')"><div class="ico">${p.icon}</div><h3>${te?p.te:p.en}</h3><p>${te?p.descTe:p.descEn}</p></button>`).join("");
+ $("adviserTools").classList.toggle("show",role==="adviser");
+}
+function setRole(r){role=r;$("customerTab").classList.toggle("active",r==="customer");$("adviserTab").classList.toggle("active",r==="adviser");render();if(r==="adviser")$("adviserTools").scrollIntoView({behavior:"smooth",block:"nearest"});}
+function showPolicy(id){
+ const p=policies.find(x=>x.id===id),te=isTe();
+ $("detail").innerHTML=`<h2>${p.icon} ${te?p.te:p.en}</h2><p>${te?p.descTe:p.descEn}</p><div class="notice">${te?p.noteTe:p.noteEn}</div><p><strong>${te?"పత్రాల స్థితి":"Document status"}:</strong> ${te?"తాజా అధికారిక PDF లింక్ ఇంకా జోడించలేదు. ధృవీకరించిన తర్వాత చేర్చబడుతుంది.":"Current official PDF link has not yet been added. It will be added after verification."}</p><button class="btn" onclick="document.getElementById('detail').classList.remove('show')">${te?"మూసివేయి":"Close"}</button>`;
+ $("detail").classList.add("show");$("detail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("language").addEventListener("change",render);
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+render();
+</script>
+</body>
+</html>
