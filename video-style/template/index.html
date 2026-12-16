@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;padding:0;width:1920px;height:1080px;overflow:hidden;background:#07111f;font-family:'Noto Sans','Noto Sans Telugu',sans-serif}
+#stage{position:absolute;inset:0}
+#cap{position:absolute;left:160px;right:160px;bottom:46px;display:flex;justify-content:center}
+#cap span{color:#fff;font-size:44px;line-height:1.45;padding:6px 20px;text-shadow:0 0 6px #000,0 0 12px #000,2px 2px 3px #000;-webkit-text-stroke:1px rgba(0,0,0,.6);paint-order:stroke fill;text-align:center;font-family:'Noto Sans Telugu','Noto Sans',sans-serif;font-weight:500;max-width:1600px}
+#hdr{position:absolute;left:56px;top:34px;color:#ffc83c;font-size:44px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 8px rgba(0,0,0,.6);font-family:'Noto Sans Telugu','Noto Sans',sans-serif}
+#hdr .ul{height:6px;width:110px;margin-top:6px;border-radius:3px;background:#22d3ee;box-shadow:0 0 14px rgba(34,211,238,.8)}
+#hdr .sub{margin-top:10px;font-size:15px;font-weight:600;letter-spacing:5px;color:rgba(255,255,255,.2)}
+#brand{position:absolute;right:60px;top:42px;color:rgba(255,255,255,.55);font-size:26px;font-weight:600}
+#cap .en{color:#ffc83c;font-weight:700}
+#fade{position:absolute;inset:0;background:#07111f;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1920 1080" width="1920" height="1080"></svg>
+<div id="hdr"></div>
+<div id="brand">Amarender Gajula Official</div>
+<div id="cap"><span></span></div>
+<div id="fade"></div>
+<script src="scenes.js"></script>
+<script>
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const P=(t,a,b)=>cl((t-a)/(b-a));
+const ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const pop=x=>{x=cl(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const IN=(t,a,d=.6)=>ez(P(t,a,a+d));
+const FONT="font-family=\"'Noto Sans Telugu','Noto Sans',sans-serif\"";
+function T(x,y,s,size,fill,o={}){const a=o.anchor||'middle',w=o.weight||700,op=o.op??1;
+  return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${a}" font-weight="${w}" opacity="${op}" ${FONT} ${o.extra||''}>${s}</text>`}
+function G(op,tr,inner){return `<g opacity="${op}" transform="${tr||''}">${inner}</g>`}
+const sc=(x,y,s)=>`translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})`;
+
+const DEFS=`<defs>
+<radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#12284a"/><stop offset="1" stop-color="#050c17"/></radialGradient>
+<linearGradient id="capg" x1="0" x2="1"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".35" stop-color="#f2f5f8"/><stop offset="1" stop-color="#7d8792"/></linearGradient>
+<linearGradient id="capold" x1="0" x2="1"><stop offset="0" stop-color="#5f564a"/><stop offset=".35" stop-color="#a89b84"/><stop offset="1" stop-color="#4c4438"/></linearGradient>
+<linearGradient id="blade" x1="0" x2="1"><stop offset="0" stop-color="#c9d2dc"/><stop offset="1" stop-color="#f7f9fb"/></linearGradient>
+<radialGradient id="hub"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8794a3"/></radialGradient>
+<linearGradient id="plate" x1="0" x2="1"><stop offset="0" stop-color="#8f9aa6"/><stop offset=".5" stop-color="#e3e8ee"/><stop offset="1" stop-color="#8f9aa6"/></linearGradient>
+<linearGradient id="meter" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb627"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="rgba(120,170,255,.07)" stroke-width="1"/></pattern>
+</defs>`;
+const BG=`<rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/>`;
+
+function fan(cx,cy,r,ang,op=1){let b='';for(let k=0;k<3;k++){b+=`<g transform="rotate(${ang+k*120} ${cx} ${cy})"><path d="M${cx-r*.07},${cy-r*.16} C${cx-r*.2},${cy-r*.6} ${cx-r*.16},${cy-r*.95} ${cx},${cy-r} C${cx+r*.16},${cy-r*.95} ${cx+r*.2},${cy-r*.6} ${cx+r*.07},${cy-r*.16}Z" fill="url(#blade)" stroke="#6d7b8b" stroke-width="2"/></g>`}
+  return `<g opacity="${op}">${b}<circle cx="${cx}" cy="${cy}" r="${r*.2}" fill="url(#hub)" stroke="#55606d" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${r*.06}" fill="#3b4652"/></g>`}
+
+function cap(x,y,s=1,o={}){const w=150*s,h=230*s,fill=o.old?'url(#capold)':'url(#capg)';
+  const l1=o.l1||'2.5 µF',l2=o.l2||'450 V AC';
+  let wires=o.nowires?'':`<path d="M${x-25*s},${y-h/2} C${x-25*s},${y-h/2-60*s} ${x-70*s},${y-h/2-80*s} ${x-90*s+(o.wdx||0)},${y-h/2-110*s}" stroke="#d33" stroke-width="${7*s}" fill="none" stroke-linecap="round"/>
+  <path d="M${x+25*s},${y-h/2} C${x+25*s},${y-h/2-60*s} ${x+70*s},${y-h/2-80*s} ${x+90*s-(o.wdx||0)},${y-h/2-110*s}" stroke="#d33" stroke-width="${7*s}" fill="none" stroke-linecap="round"/>`;
+  let term=o.terminals?`<rect x="${x-38*s}" y="${y-h/2-22*s}" width="${26*s}" height="${24*s}" fill="#c9a227" stroke="#7a5f10"/><rect x="${x+12*s}" y="${y-h/2-22*s}" width="${26*s}" height="${24*s}" fill="#c9a227" stroke="#7a5f10"/>`:'';
+  return `${wires}${term}<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${18*s}" fill="${fill}" stroke="#4b5560" stroke-width="${3*s}"/>
+  <rect x="${x-w/2+8*s}" y="${y-h*.18}" width="${w-16*s}" height="${h*.42}" rx="${6*s}" fill="${o.old?'#2b3a55':'#1d4ed8'}"/>
+  <text x="${x}" y="${y+2*s}" font-size="${30*s}" fill="#fff" text-anchor="middle" font-weight="800" ${FONT}>${l1}</text>
+  <text x="${x}" y="${y+38*s}" font-size="${20*s}" fill="#dbe7ff" text-anchor="middle" font-weight="700" ${FONT}>${l2}</text>
+  <text x="${x}" y="${y-h*.28}" font-size="${16*s}" fill="#334" text-anchor="middle" font-weight="700" ${FONT}>MOTOR RUN</text>`}
+
+function meter(x,y,s,reading,dial,o={}){ // dial: angle degrees
+  const W=260*s,H=430*s;
+  return `<rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" rx="${30*s}" fill="url(#meter)" stroke="#7a4b00" stroke-width="${4*s}"/>
+  <rect x="${x-W/2+22*s}" y="${y-H/2+24*s}" width="${W-44*s}" height="${100*s}" rx="${10*s}" fill="#b7c9a8" stroke="#334" stroke-width="${3*s}"/>
+  <text x="${x+W/2-34*s}" y="${y-H/2+96*s}" font-size="${58*s}" fill="#14210f" text-anchor="end" font-family="DejaVu Sans Mono,monospace" font-weight="700">${reading}</text>
+  <circle cx="${x}" cy="${y+30*s}" r="${80*s}" fill="#222a33" stroke="#111" stroke-width="${4*s}"/>
+  <g transform="rotate(${dial} ${x} ${y+30*s})"><rect x="${x-10*s}" y="${y-48*s}" width="${20*s}" height="${80*s}" rx="${8*s}" fill="#eee"/></g>
+  <text x="${x-105*s}" y="${y-48*s}" font-size="${22*s}" fill="#222" font-weight="800" ${FONT}>V~</text>
+  <text x="${x+78*s}" y="${y-48*s}" font-size="${22*s}" fill="#222" font-weight="800" ${FONT}>Ω</text>
+  <text x="${x+100*s}" y="${y+40*s}" font-size="${22*s}" fill="#b00" font-weight="900" ${FONT}>µF</text>
+  <text x="${x-120*s}" y="${y+40*s}" font-size="${22*s}" fill="#222" font-weight="800" ${FONT}>A</text>
+  <text x="${x}" y="${y+138*s}" font-size="${20*s}" fill="#222" text-anchor="middle" font-weight="800" ${FONT}>OFF</text>
+  <circle cx="${x-60*s}" cy="${y+180*s}" r="${16*s}" fill="#111"/><circle cx="${x+60*s}" cy="${y+180*s}" r="${16*s}" fill="#c00"/>`}
+
+function check(x,y,s,c='#22c55e'){return `<circle cx="${x}" cy="${y}" r="${22*s}" fill="${c}"/><path d="M${x-11*s},${y} l${8*s},${9*s} l${15*s},${-17*s}" stroke="#fff" stroke-width="${6*s}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+function cross(x,y,s,c='#ef4444'){return `<circle cx="${x}" cy="${y}" r="${22*s}" fill="${c}"/><path d="M${x-9*s},${y-9*s} l${18*s},${18*s} M${x+9*s},${y-9*s} l${-18*s},${18*s}" stroke="#fff" stroke-width="${6*s}" stroke-linecap="round"/>`}
+function chip(x,y,w,label,bg,fg='#fff',size=34,op=1){return `<g opacity="${op}"><rect x="${x-w/2}" y="${y-36}" width="${w}" height="72" rx="36" fill="${bg}"/>${T(x,y+12,label,size,fg)}</g>`}
+function panel(x,y,w,h,op=1,stroke='rgba(255,200,60,.5)'){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="rgba(10,25,48,.85)" stroke="${stroke}" stroke-width="3" opacity="${op}"/>`}
+
+// ---------------- scenes ----------------
+const R={};
+R.S1=(t,d)=>{let s='';
+  const ang=36*t+18*Math.sin(t*1.7);
+  s+=fan(560,500,300,ang,IN(t,0));
+  s+=G(IN(t,.8),'',`<text x="560" y="860" font-size="38" fill="#9fb3cc" text-anchor="middle" font-weight="700" ${FONT}>Slow… 🐢</text>`);
+  const a=IN(t,1.2), b=IN(t,4.5), c=pop(P(t,8.5,9.4));
+  s+=G(a,`translate(${(1-a)*60} 0)`,T(1360,300,'FAN SLOW PROBLEM?',84,'#fff',{extra:'filter="url(#glow)"'}));
+  s+=G(b,'',T(1360,400,'చేతితో తిప్పితేనే తిరుగుతుందా?',46,'#ffc83c'));
+  if(t>4.5&&t<9){const k=P(t,4.6,6);s+=`<path d="M300,250 A 330 330 0 0 1 ${560+330*Math.cos(-2.3+1.4*k)} ${500+330*Math.sin(-2.3+1.4*k)}" stroke="#ffc83c" stroke-width="10" fill="none" stroke-dasharray="20 14" opacity="${b}"/>`}
+  s+=G(cl(c),sc(1360,610,Math.max(c,.01)),cap(1230,640,.8)+`${meter(1500,610,.5,P(t,10,11.5)>0?'2.48':'----',P(t,10,11)*80-40)}`);
+  s+=G(IN(t,9.5),'',T(1360,860,'CHECK THE CAPACITOR!',64,'#ffc83c',{extra:'filter="url(#glow)"'}));
+  for(let i=0;i<3;i++){const q=IN(t,12+i*.5);s+=G(q*(.6+.4*Math.sin(t*3+i)),'',T(1680+i*70,560+i*50,'?',80+i*20,'#60a5fa'))}
+  return s};
+
+R.S2=(t,d)=>{let s='';
+  const a=pop(P(t,0,.8));
+  s+=G(1,sc(400,520,Math.max(a,.01)),cap(400,540,1.5));
+  s+=G(IN(t,.5),'',T(400,840,'Fan Capacitor',40,'#9fb3cc'));
+  const b=IN(t,2.5);
+  s+=G(b,'',panel(800,180,980,560)+T(1290,240,'లోపల ఏముంది? (Cut-away)',38,'#ffc83c'));
+  // plates & dielectric
+  s+=G(b,'',`<rect x="1080" y="300" width="36" height="340" rx="6" fill="url(#plate)"/><rect x="1464" y="300" width="36" height="340" rx="6" fill="url(#plate)"/>`);
+  const dlt=IN(t,4);
+  s+=G(dlt,'',`<rect x="1130" y="300" width="320" height="340" fill="rgba(96,165,250,.22)" stroke="#60a5fa" stroke-dasharray="10 8" stroke-width="3"/>`+T(1290,480,'DIELECTRIC',40,'#93c5fd')+T(1290,525,'(Insulating Material)',26,'#93c5fd',{weight:500}));
+  s+=G(b,'',T(1098,690,'Plate',28,'#e5e7eb')+T(1482,690,'Plate',28,'#e5e7eb'));
+  const ch=IN(t,5.5);
+  for(let i=0;i<6;i++){const y=330+i*55;s+=G(ch,'',T(1050,y+12,'+',40,'#f87171')+T(1530,y+12,'−',40,'#60a5fa'));
+    const off=((t*120+i*40)%300);s+=G(ch*.8,'',`<line x1="${1140+off}" y1="${y}" x2="${1170+off}" y2="${y}" stroke="#facc15" stroke-width="4"/><path d="M${1170+off},${y-8} l12,8 l-12,8z" fill="#facc15"/>`)}
+  s+=G(IN(t,7.5),'',chip(1290,800,940,'CAPACITOR = ELECTRICAL ENERGY STORAGE','#1d4ed8','#fff',34));
+  s+=G(IN(t,9.5),'',chip(1290,900-15,620,'UNIT = MICROFARAD (µF)','#ffc83c','#111',36));
+  ['2.5 µF','3 µF','3.5 µF'].forEach((v,i)=>{const q=pop(P(t,11+i*.4,11.7+i*.4));s+=G(cl(q),sc(240+i*160,260,Math.max(q,.01)),chip(240+i*160,260,140,v,'#0f766e','#fff',30))});
+  return s};
+
+R.S3=(t,d)=>{let s='';
+  const cx=620,cy=500;
+  s+=`<circle cx="${cx}" cy="${cy}" r="300" fill="#1b2433" stroke="#5b6b80" stroke-width="10"/><circle cx="${cx}" cy="${cy}" r="215" fill="#0b1220"/>`;
+  const mg=IN(t,.5),ag=IN(t,3);
+  const coil=(ang,col,on)=>{return `<g transform="rotate(${ang} ${cx} ${cy})"><rect x="${cx-70}" y="${cy-298}" width="140" height="88" rx="16" fill="${col}" opacity="${.35+.65*on}" ${on>0.5?'filter="url(#glow)"':''}/>${[0,1,2,3,4].map(i=>`<line x1="${cx-60+i*30}" y1="${cy-294}" x2="${cx-60+i*30}" y2="${cy-214}" stroke="rgba(0,0,0,.35)" stroke-width="5"/>`).join('')}</g>`};
+  s+=coil(0,'#3b82f6',mg)+coil(180,'#3b82f6',mg)+coil(90,'#f97316',ag)+coil(270,'#f97316',ag);
+  s+=G(mg,'',T(cx,150,'MAIN WINDING',34,'#60a5fa'));
+  s+=G(ag,'',T(cx+390,cy-20,'AUXILIARY',30,'#fb923c')+T(cx+390,cy+18,'WINDING',30,'#fb923c'));
+  // capacitor on aux
+  const cp=IN(t,4.5);
+  s+=G(cp,'',`<path d="M${cx-300},${cy} H${cx-420} V${cy+250}" stroke="#fb923c" stroke-width="6" fill="none"/>`+cap(cx-420,cy+330,.55,{nowires:true,l1:'2.5µF',l2:'450VAC'})+T(cx-420,cy+460,'CAPACITOR',26,'#ffc83c'));
+  // rotor
+  const sp=P(t,8,10.5);const rang=t>8?(Math.pow(t-8,2)*30*(sp<1?1:1))+ (t>10.5?(t-10.5)*200:0):0;
+  let slots='';for(let i=0;i<12;i++)slots+=`<line x1="${cx}" y1="${cy-150}" x2="${cx}" y2="${cy-190}" stroke="#94a3b8" stroke-width="10" transform="rotate(${rang+i*30} ${cx} ${cy})"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="195" fill="#334155"/>${slots}<circle cx="${cx}" cy="${cy}" r="60" fill="#64748b"/>`;
+  s+=G(IN(t,8),'',T(cx,cy+12,'ROTOR',34,'#fff'));
+  // rotating field arrow
+  const rf=IN(t,7);if(rf>0){const fa=t*140;s+=G(rf,'',`<g transform="rotate(${fa} ${cx} ${cy})"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-180}" stroke="#facc15" stroke-width="12" stroke-linecap="round"/><path d="M${cx-22},${cy-170} l22,-40 l22,40z" fill="#facc15"/></g>`)}
+  // waveforms
+  const w=IN(t,5);
+  s+=G(w,'',panel(1150,190,700,420)+T(1500,250,'PHASE SHIFT',40,'#ffc83c'));
+  if(w>0){const n=P(t,5,8);let p1='',p2='';const N=Math.floor(160*n);
+    for(let i=0;i<=N;i++){const x=1190+i*620/160,ph=i/160*4*Math.PI;p1+=(i?'L':'M')+x+','+(440-110*Math.sin(ph));p2+=(i?'L':'M')+x+','+(440-110*Math.sin(ph-Math.PI/2))}
+    s+=G(w,'',`<line x1="1190" y1="440" x2="1820" y2="440" stroke="#334155" stroke-width="3"/><path d="${p1}" stroke="#3b82f6" stroke-width="6" fill="none"/><path d="${p2}" stroke="#f97316" stroke-width="6" fill="none"/>`+T(1250,580,'Main',28,'#60a5fa',{anchor:'start'})+T(1400,580,'Auxiliary (with Capacitor)',28,'#fb923c',{anchor:'start'}));}
+  s+=G(IN(t,10.5),'',chip(1500,700,560,'ROTATING MAGNETIC FIELD','#a16207','#fff',30));
+  s+=G(IN(t,12),'',chip(1270,820,1100,'MAIN + AUXILIARY + CAPACITOR = MOTOR OPERATION','#1d4ed8','#fff',32));
+  return s};
+
+R.S4=(t,d,S)=>{let s='';
+  // keyword times (local seconds) taken from caption timing, so highlights follow the narration
+  const kc=[at(S,'Slowగా'),at(S,'Start'),at(S,'Hum')];
+  const kx=[at(S,'Low Voltage'),at(S,'Bearing'),at(S,'Winding'),at(S,'Mechanical')];
+  const endCards=kx[0]-.3, endChips=at(S,'అందుకే');
+  const cards=[['SLOW SPEED','Fan Slowగా తిరగడం'],['STARTING PROBLEM','Start అవ్వడానికి ఇబ్బంది'],['HUMMING SOUND','Hum Sound రావడం']];
+  cards.forEach((c,i)=>{const st=kc[i]-.35;const q=pop(P(t,st,st+.7));const x=330+i*630,y=360;if(q<=0)return;
+    const next=i<2?kc[i+1]-.35:endCards;const act=t>=st&&t<next;const anyAct=t>=kc[0]-.35&&t<endCards;
+    const dim=anyAct&&!act?.4:1;const k=act?1+.06*ez(P(t,st+.4,st+.8)):1;
+    let icon='';
+    if(i===0)icon=fan(x,y-30,110,t*25);
+    if(i===1)icon=fan(x,y-30,110,8*Math.sin(t*6))+T(x+120,y-90,'!',110,'#ef4444');
+    if(i===2){icon=fan(x-60,y-30,90,3*Math.sin(t*40));for(let m=0;m<3;m++){const r=40+m*35+(t*60%35);icon+=`<path d="M${x+30},${y-30-r*.7} A ${r} ${r} 0 0 1 ${x+30} ${y-30+r*.7}" stroke="#facc15" stroke-width="6" fill="none" opacity="${1-m*.28}"/>`}}
+    const box=act?`<rect x="${x-270}" y="${y-220}" width="540" height="400" rx="22" fill="rgba(60,40,10,.9)" stroke="#ffc83c" stroke-width="8" filter="url(#glow)"/>`:panel(x-270,y-220,540,400,1,'rgba(239,68,68,.6)');
+    s+=G(cl(q)*dim,sc(x,y,Math.max(q,.01)*k),box+icon+T(x,y+120,c[0],40,act?'#ffc83c':'#fca5a5')+T(x,y+165,c[1],30,'#fff',{weight:500}))});
+  s+=G(IN(t,kx[0]-.8),'',T(960,650,'ఇతర కారణాలు కూడా కావచ్చు:',40,'#ffc83c'));
+  ['LOW VOLTAGE','BEARING','WINDING FAULT','FRICTION'].forEach((v,i)=>{const st=kx[i]-.2;const q=pop(P(t,st,st+.5));if(q<=0)return;
+    const next=i<3?kx[i+1]-.2:endChips;const act=t>=st&&t<next;const x=390+i*380,y=735;
+    const k=act?1.12:1;
+    const inner=act?`<rect x="${x-170}" y="${y-38}" width="340" height="76" rx="38" fill="#ffc83c" stroke="#fff" stroke-width="4" filter="url(#glow)"/>`+T(x,y+11,v,32,'#111',{weight:800})
+      :`<rect x="${x-170}" y="${y-36}" width="340" height="72" rx="36" fill="${t>=next?'#1e3a8a':'#334155'}"/>`+T(x,y+11,v,30,'#fff');
+    s+=G(cl(q),sc(x,y,Math.max(q,.01)*k),inner)});
+  const z=pop(P(t,endChips-.2,endChips+.6));
+  s+=G(cl(z),sc(960,835,Math.max(z,.01)),`<rect x="560" y="795" width="800" height="80" rx="40" fill="#16a34a"/>`+T(960,850,'CHECK BEFORE REPLACING ✔',40,'#fff'));
+  return s};
+
+R.S4A=(t,d)=>{let s=`<rect width="1920" height="1080" fill="rgba(120,20,20,.25)"/>`;
+  s+=G(IN(t,0),'',T(960,220,'హాయ్ ఫ్రెండ్స్! 🙏',80,'#fff'));
+  s+=G(IN(t,1.5),'',T(960,300,'Paid Tools ఉపయోగించి మీ కోసం ఈ వీడియో',42,'#fde68a',{weight:600}));
+  // subscribe button
+  const sb=pop(P(t,3,3.8)),clicked=t>5.4;
+  s+=G(cl(sb),sc(560,470,Math.max(sb,.01)),`<rect x="330" y="420" width="460" height="100" rx="50" fill="${clicked?'#4b5563':'#dc2626'}"/>`+T(560,487,clicked?'SUBSCRIBED ✓':'SUBSCRIBE',44,'#fff')+`<g transform="translate(830 470) rotate(${clicked?18*Math.sin(t*14)*Math.max(0,1-(t-5.4)):0})">`+T(0,22,'🔔',70,'#fff')+`</g>`);
+  if(t>4&&t<6.2){const k=ez(P(t,4,5.3));const cx=900-300*k,cy=650-150*k;s+=`<path d="M${cx},${cy} l0,60 l16,-14 l12,26 l12,-6 l-12,-25 l22,-2z" fill="#fff" stroke="#000" stroke-width="3"/>`}
+  // share
+  const sh=pop(P(t,6.5,7.3));
+  s+=G(cl(sh),sc(560,640,Math.max(sh,.01)),`<rect x="380" y="590" width="360" height="100" rx="50" fill="#2563eb"/>`+T(560,657,'↗ SHARE',44,'#fff'));
+  // likes counter
+  const lk=IN(t,8);const n=Math.round(1000*ez(P(t,8.5,12.5)));
+  s+=G(lk,'',panel(1100,380,560,360,1,'rgba(255,200,60,.8)')+T(1380,530,'👍',110,'#fff')+T(1380,650,n.toLocaleString('en-IN'),90,'#ffc83c',{extra:t>12.5?'filter="url(#glow)"':''})+T(1380,710,'LIKES',32,'#fde68a'));
+  s+=G(IN(t,12.6),'',chip(960,850,820,'🎯 TARGET: 1000 LIKES','#ffc83c','#111',44));
+  return s};
+
+R.S5=(t,d)=>{let s='';
+  const steps=['POWER OFF','VERIFY ISOLATION','DISCHARGE SAFELY','DISCONNECT CAPACITOR','SELECT µF MODE','MEASURE VALUE','COMPARE WITH RATING'];
+  const st=[0.5,2.3,4.6,9.0,11.3,13.3,16.5];
+  let cur=-1;st.forEach((v,i)=>{if(t>=v)cur=i});
+  s+=panel(60,150,640,720);
+  steps.forEach((v,i)=>{const y=225+i*95,on=IN(t,st[i],.4),act=i===cur;
+    s+=`<rect x="85" y="${y-40}" width="590" height="76" rx="14" fill="${act?'rgba(255,200,60,.18)':'transparent'}" stroke="${act?'#ffc83c':'transparent'}" stroke-width="3"/>`;
+    s+=`<circle cx="130" cy="${y-2}" r="26" fill="${on>0?(i<cur?'#16a34a':'#ffc83c'):'#334155'}"/>`+T(130,y+9,i<cur?'✓':String(i+1),28,on>0&&i>=cur?'#111':'#fff');
+    s+=T(180,y+10,v,32,on>0?'#fff':'#64748b',{anchor:'start'})});
+  // right illustration
+  const capX=1080,capY=600,mX=1600,mY=560;
+  const wd=ez(P(t,9.2,10.4))*120;
+  s+=cap(capX,capY,1.25,{terminals:true,nowires:t>9.8});
+  if(t>9.2){/* overlay wires moving away handled by redraw */}
+  // wires shown as separate overlay to animate disconnect
+  // step bubbles
+  const bub=(txt,col)=>panel(820,150,1040,110,1,col)+T(1340,222,txt,42,'#fff');
+  if(cur===0)s+=bub('⏻  MCB / SWITCH → OFF','#ef4444');
+  if(cur===1)s+=bub('🔍  TESTER: NO VOLTAGE ✓','#22c55e');
+  if(cur===2){s+=bub('DISCHARGE RESISTOR ✓','#22c55e');
+    const r=IN(t,4.8);s+=G(r,'',`<path d="M${capX-28},${capY-162} V${capY-230} H${capX-60} l10,-18 l14,36 l14,-36 l14,36 l14,-36 l14,36 l14,-36 l10,18 H${capX+28} V${capY-162}" stroke="#facc15" stroke-width="6" fill="none"/>`+T(capX,capY-275,'RESISTOR',26,'#facc15'));
+    const x=IN(t,6.6);s+=G(x,'',panel(1300,300,560,200,1,'#ef4444')+T(1580,380,'🪛 SCREWDRIVER',36,'#fca5a5')+T(1580,440,'SHORT చేయకండి!',38,'#fff')+cross(1820,330,1))}
+  if(cur===3)s+=bub('✂  WIRES DISCONNECT','#60a5fa')+G(IN(t,9.2),'',T(capX,capY-300,'↖   ↗',60,'#60a5fa'));
+  if(cur>=4){
+    const dial=-40+ez(P(t,11.3,12.3))*120;
+    let rd='----';if(t>13.8){const k=ez(P(t,13.8,15.5));rd=(2.48*k).toFixed(2)}
+    const pr=ez(P(t,13.3,14));
+    if(pr>0){const tx1=capX-24,ty=capY-170;const sx1=mX-63,sy=mY+190;
+      s+=`<path d="M${sx1},${sy} C${mX-150},${mY-300} ${tx1-60},${ty-260} ${tx1-(1-pr)*250},${ty-60*(1-pr)}" stroke="#111" stroke-width="9" fill="none"/>`;
+      s+=`<path d="M${mX+63},${sy} C${mX-60},${mY-380} ${capX+120},${ty-200} ${capX+24+(1-pr)*250},${ty-60*(1-pr)}" stroke="#c00" stroke-width="9" fill="none"/>`}
+    s+=meter(mX,mY,1.05,rd,dial);
+    s+=G(IN(t,11.4),'',T(mX,mY-270,'Capacitance Mode (µF)',32,'#ffc83c'));
+    if(cur===6)s+=G(IN(t,16.5),'',panel(820,150,1040,110,1,'#22c55e')+T(1340,222,'RATED 2.5 µF  ↔  READING 2.48 µF',40,'#fff'));
+  }
+  return s};
+
+R.S6=(t,d)=>{let s='';
+  const X=v=>260+v/3*1400,Y=540;
+  s+=G(IN(t,0),'',`<line x1="${X(0)}" y1="${Y}" x2="${X(3)}" y2="${Y}" stroke="#94a3b8" stroke-width="6"/>`+[0,0.5,1,1.5,2,2.5,3].map(v=>`<line x1="${X(v)}" y1="${Y-14}" x2="${X(v)}" y2="${Y+14}" stroke="#94a3b8" stroke-width="4"/>`+T(X(v),Y+60,v.toFixed(1),30,'#cbd5e1',{weight:600})).join('')+T(X(3)+60,Y+10,'µF',34,'#cbd5e1'));
+  s+=G(IN(t,.5),'',panel(260,150,1400,120)+T(960,228,'RATED: 2.5 µF   •   TOLERANCE: ±5%',46,'#fff'));
+  const z=IN(t,3);
+  s+=G(z,'',`<rect x="${X(2.375)}" y="${Y-60}" width="${X(2.625)-X(2.375)}" height="120" fill="rgba(34,197,94,.3)" stroke="#22c55e" stroke-width="4"/>`+T(X(2.5),Y-90,'2.375 – 2.625 µF',34,'#4ade80'));
+  const mk=(v,col,label,ok,a)=>G(a,'',`<line x1="${X(v)}" y1="${Y-40}" x2="${X(v)}" y2="${Y+130}" stroke="${col}" stroke-width="6"/>`+chip(X(v),Y+190,240,label,col,'#fff',34)+(ok?check(X(v),Y+270,1.2):cross(X(v),Y+270,1.2)));
+  s+=mk(2.48,'#16a34a','2.48 → OK',true,IN(t,5.5));
+  s+=mk(1.2,'#dc2626','1.2 → FAULTY',false,IN(t,8));
+  s+=G(IN(t,10.5),'',chip(X(0.35),Y-110,330,'0 / OL → FAULTY','#7f1d1d','#fff',30));
+  return s};
+
+R.S7=(t,d)=>{let s='';
+  const a=IN(t,0),b=IN(t,.6);
+  s+=G(a,'',cap(380,520,1.35,{old:true,l1:'2.5 µF',l2:'450 V AC'})+chip(380,820,200,'OLD','#7f1d1d','#fff',32));
+  s+=G(b,'',cap(1540,520,1.35,{l1:'2.5 µF',l2:'450 V AC'})+chip(1540,820,200,'NEW','#16a34a','#fff',32));
+  const items=['SAME µF VALUE','SAME OR HIGHER VAC RATING','CORRECT MOTOR RUN CAPACITOR'];
+  items.forEach((v,i)=>{const q=IN(t,1.8+i*1.7);s+=G(q,`translate(${(1-q)*-40} 0)`,panel(640,250+i*130,640,100)+check(700,300+i*130,1.1)+T(745,312+i*130,v,32,'#fff',{anchor:'start'}))});
+  s+=G(IN(t,7.5),'',panel(640,660,640,100,1,'#ef4444')+cross(700,710,1.1)+T(745,722,'తక్కువ Voltage Rating వద్దు',32,'#fca5a5',{anchor:'start'}));
+  return s};
+
+R.S9=(t,d)=>{let s='';
+  s+=fan(520,520,300,t*300,IN(t,0));
+  s+=G(IN(t,.3),'',T(520,880,'Smooth & Perfect ✔',40,'#4ade80'));
+  s+=G(IN(t,1),'',T(1330,300,'Amarender Gajula',72,'#fff')+T(1330,380,'OFFICIAL',48,'#ffc83c'));
+  const items=[['👍 LIKE','#2563eb'],['↗ SHARE','#0f766e'],['🔔 SUBSCRIBE','#dc2626']];
+  items.forEach((v,i)=>{const q=pop(P(t,2.5+i*.8,3.3+i*.8));s+=G(cl(q),sc(1330,500+i*110,Math.max(q,.01)),chip(1330,500+i*110,460,v[0],v[1],'#fff',40))});
+  s+=G(IN(t,6),'',T(1330,860,'ధన్యవాదాలు! 🙏',64,'#ffc83c'));
+  return s};
+
+// ---------------- captions ----------------
+function sentences(txt){return txt.match(/[^.?!]+[.?!]?/g).map(x=>x.trim()).filter(Boolean)}
+const TL=[];let acc=0;
+for(const sc0 of SCENES){const ss=sentences(sc0.text);const tot=ss.reduce((a,b)=>a+b.length,0);
+  let c=acc+.4;const span=sc0.dur-.8;const caps=ss.map(x=>{const d=span*x.length/tot;const o={a:c,b:c+d,txt:x};c+=d;return o});
+  TL.push({...sc0,start:acc,caps});acc+=sc0.dur}
+window.TOTAL=acc;
+
+const stage=document.getElementById('stage'),hdr=document.getElementById('hdr'),capEl=document.querySelector('#cap span'),fadeEl=document.getElementById('fade');
+function at(S,w){for(const c of S.caps){const k=c.txt.indexOf(w);if(k>=0)return c.a+(c.b-c.a)*k/c.txt.length-S.start}return 0}
+window.render=function(t){
+  let sc0=TL[TL.length-1];for(const x of TL){if(t>=x.start&&t<x.start+x.dur){sc0=x;break}}
+  const lt=t-sc0.start;
+  stage.innerHTML=DEFS+BG+`<g transform="translate(96 62) scale(.9)">`+R[sc0.id](lt,sc0.dur,sc0)+`</g>`;
+  const hx=Math.round((1-ez(cl((lt-.1)/.5)))*-60);hdr.style.transform=`translateX(${hx}px)`;hdr.style.opacity=ez(cl((lt-.1)/.5)).toFixed(3);
+  if(hdr.dataset.c!==sc0.chap){hdr.dataset.c=sc0.chap;hdr.innerHTML=`<div class="tt"></div><div class="ul"></div><div class="sub">AMARENDER GAJULA OFFICIAL</div>`;hdr.querySelector('.tt').textContent=sc0.chap}
+  hdr.querySelector('.ul').style.width=(110*ez(cl((lt-.3)/.6))).toFixed(1)+'px';
+  const c=sc0.caps.find(c=>t>=c.a&&t<c.b+.35);
+  capEl.innerHTML=c?c.txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/[A-Za-z][A-Za-z0-9.\-]*(?:[ ,]+[A-Za-z][A-Za-z0-9.\-]*)*/g,m=>`<b class="en">${m}</b>`):'';capEl.style.visibility=c?'visible':'hidden';
+  const f=Math.max(1-cl(lt/.35),cl((lt-(sc0.dur-.35))/.35));
+  fadeEl.style.opacity=(t<.01?1:f*.9).toFixed(3);
+};
+render(0);
+</script></body></html>
